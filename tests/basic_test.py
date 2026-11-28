@@ -10,9 +10,11 @@ import datetime as dt
 import json
 import os
 import re
+import shutil
 import sys
 import unittest
 from sys import platform
+from unittest import mock
 
 import pytest
 import tornado
@@ -42,6 +44,20 @@ MAX_TERMS = 3  # Testing thresholds
 # Terminal control sequences, e.g. colors, window titles and the bracketed
 # paste mode toggles emitted by recent versions of bash
 ESCAPE_SEQUENCE_RE = re.compile(r"\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\))")
+
+
+def _default_shell_command() -> tuple[list[str], str]:
+    """Select an available interactive shell and PID command for tests."""
+    if shutil.which("bash"):
+        return ["bash"], "echo $$\r"
+    if os.name == "nt":
+        for ps_name in ("powershell.exe", "pwsh"):
+            if shutil.which(ps_name):
+                return [ps_name, "-NoLogo", "-NoProfile"], "echo $PID\r"
+    return ["sh"], "echo $$\r"
+
+
+SHELL_COMMAND, PID_COMMAND = _default_shell_command()
 
 
 class TestTermClient:
@@ -114,7 +130,7 @@ class TestTermClient:
     async def get_pid(self):
         """Get process ID of terminal shell process"""
         await self.read_stdout()  # Clear out any pending
-        await self.write_stdin("echo $$\r")
+        await self.write_stdin(PID_COMMAND)
         (stdout, _extra) = await self.read_stdout()
         stdout = ESCAPE_SEQUENCE_RE.sub("", stdout)
         for li in stdout.splitlines():
@@ -169,14 +185,14 @@ class TermTestCase(tornado.testing.AsyncHTTPTestCase):
 
     def get_app(self):
         self.named_tm = NamedTermManager(
-            shell_command=["bash"],
+            shell_command=SHELL_COMMAND,
             max_terminals=MAX_TERMS,
         )
 
-        self.single_tm = SingleTermManager(shell_command=["bash"])
+        self.single_tm = SingleTermManager(shell_command=SHELL_COMMAND)
 
         self.unique_tm = UniqueTermManager(
-            shell_command=["bash"],
+            shell_command=SHELL_COMMAND,
             max_terminals=MAX_TERMS,
         )
 
@@ -346,6 +362,37 @@ class UniqueTermTests(TermTestCase):
             assert bytes_discarded > 10000
         assert other == []
         tm.close()
+
+
+class ShellSelectionTests(unittest.TestCase):
+    def test_bash_preferred_when_available(self):
+        with mock.patch.object(shutil, "which", return_value="/usr/bin/bash"):
+            shell_cmd, pid_cmd = _default_shell_command()
+        self.assertEqual(shell_cmd, ["bash"])
+        self.assertEqual(pid_cmd, "echo $$\r")
+
+    def test_windows_falls_back_to_powershell_when_bash_missing(self):
+        def fake_which(name):
+            if name == "powershell.exe":
+                return "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
+            return None
+
+        with (
+            mock.patch.object(os, "name", "nt"),
+            mock.patch.object(shutil, "which", side_effect=fake_which),
+        ):
+            shell_cmd, pid_cmd = _default_shell_command()
+        self.assertEqual(shell_cmd, ["powershell.exe", "-NoLogo", "-NoProfile"])
+        self.assertEqual(pid_cmd, "echo $PID\r")
+
+    def test_posix_falls_back_to_sh_when_bash_missing(self):
+        with (
+            mock.patch.object(os, "name", "posix"),
+            mock.patch.object(shutil, "which", return_value=None),
+        ):
+            shell_cmd, pid_cmd = _default_shell_command()
+        self.assertEqual(shell_cmd, ["sh"])
+        self.assertEqual(pid_cmd, "echo $$\r")
 
 
 if __name__ == "__main__":
