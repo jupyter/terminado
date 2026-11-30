@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).parent.resolve()
-sys.path.insert(0, HERE.parent)
+sys.path.insert(0, str(HERE.parent))
 
 # If extensions (or modules to document with autodoc) are in another directory,
 # add these directories to sys.path here. If the directory is relative to the
