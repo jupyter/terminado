@@ -2,6 +2,41 @@
 
 <!-- <START NEW CHANGELOG ENTRY> -->
 
+## 0.19.0
+
+([Full Changelog](https://github.com/jupyter/terminado/compare/v0.18.1...ffac1fe3bff9707ead63c8743b7aef2f1903fa68))
+
+### Bugs fixed
+
+- Start terminals without forking the server [#250](https://github.com/jupyter/terminado/pull/250) ([@krassowski](https://github.com/krassowski), [@Carreau](https://github.com/Carreau))
+
+### Maintenance and upkeep improvements
+
+- Fix release workflow [#263](https://github.com/jupyter/terminado/pull/263) ([@krassowski](https://github.com/krassowski), [@jasongrout](https://github.com/jasongrout))
+- Bump `maintainer-tools` to `v1.3.0` and `jupyter-releaser` to `v1.12.2`, drop `pipx` [#262](https://github.com/jupyter/terminado/pull/262) ([@krassowski](https://github.com/krassowski), [@Carreau](https://github.com/Carreau))
+- Add zizmor and run --fix-all [#259](https://github.com/jupyter/terminado/pull/259) ([@Carreau](https://github.com/Carreau))
+- Drop Python 3.10, bump min pytest [#257](https://github.com/jupyter/terminado/pull/257) ([@Carreau](https://github.com/Carreau), [@claude](https://github.com/claude), [@krassowski](https://github.com/krassowski))
+- Fix flaky `test_max_terminals` test [#254](https://github.com/jupyter/terminado/pull/254) ([@krassowski](https://github.com/krassowski), [@Carreau](https://github.com/Carreau))
+- Fix CI, require Python 3.10 and test on 3.10-3.15 [#253](https://github.com/jupyter/terminado/pull/253) ([@Darshan808](https://github.com/Darshan808), [@krassowski](https://github.com/krassowski))
+- Use org-level security policy (jupyter/.github/SECURITY.md) [#248](https://github.com/jupyter/terminado/pull/248) ([@Yann-P](https://github.com/Yann-P), [@Carreau](https://github.com/Carreau))
+- Pin Pytest [#240](https://github.com/jupyter/terminado/pull/240) ([@blink1073](https://github.com/blink1073))
+
+### Documentation improvements
+
+- Insert repository root as `str` in Sphinx `sys.path` [#261](https://github.com/jupyter/terminado/pull/261) ([@M-Colley](https://github.com/M-Colley), [@krassowski](https://github.com/krassowski))
+- Fix docs link to tornado `WebSocketHandler` [#245](https://github.com/jupyter/terminado/pull/245) ([@omad](https://github.com/omad), [@krassowski](https://github.com/krassowski))
+
+### Contributors to this release
+
+The following people contributed discussions, new ideas, code and documentation contributions, and review.
+See [our definition of contributors](https://github-activity.readthedocs.io/en/latest/use/#how-does-this-tool-define-contributions-in-the-reports).
+
+([GitHub contributors page for this release](https://github.com/jupyter/terminado/graphs/contributors?from=2024-03-12&to=2026-12-09&type=c))
+
+@blink1073 ([activity](https://github.com/search?q=repo%3Ajupyter%2Fterminado+involves%3Ablink1073+updated%3A2024-03-12..2026-12-09&type=Issues)) | @Carreau ([activity](https://github.com/search?q=repo%3Ajupyter%2Fterminado+involves%3ACarreau+updated%3A2024-03-12..2026-12-09&type=Issues)) | @claude ([activity](https://github.com/search?q=repo%3Ajupyter%2Fterminado+involves%3Aclaude+updated%3A2024-03-12..2026-12-09&type=Issues)) | @Darshan808 ([activity](https://github.com/search?q=repo%3Ajupyter%2Fterminado+involves%3ADarshan808+updated%3A2024-03-12..2026-12-09&type=Issues)) | @jasongrout ([activity](https://github.com/search?q=repo%3Ajupyter%2Fterminado+involves%3Ajasongrout+updated%3A2024-03-12..2026-12-09&type=Issues)) | @krassowski ([activity](https://github.com/search?q=repo%3Ajupyter%2Fterminado+involves%3Akrassowski+updated%3A2024-03-12..2026-12-09&type=Issues)) | @M-Colley ([activity](https://github.com/search?q=repo%3Ajupyter%2Fterminado+involves%3AM-Colley+updated%3A2024-03-12..2026-12-09&type=Issues)) | @omad ([activity](https://github.com/search?q=repo%3Ajupyter%2Fterminado+involves%3Aomad+updated%3A2024-03-12..2026-12-09&type=Issues)) | @Yann-P ([activity](https://github.com/search?q=repo%3Ajupyter%2Fterminado+involves%3AYann-P+updated%3A2024-03-12..2026-12-09&type=Issues))
+
+<!-- <END NEW CHANGELOG ENTRY> -->
+
 ## 0.18.1
 
 ([Full Changelog](https://github.com/jupyter/terminado/compare/v0.18.0...6140cab7db7d7e0a0fa807bfcdb4db5bea1005e0))
@@ -17,8 +52,6 @@
 ([GitHub contributors page for this release](https://github.com/jupyter/terminado/graphs/contributors?from=2023-11-10&to=2024-03-12&type=c))
 
 [@blink1073](https://github.com/search?q=repo%3Ajupyter%2Fterminado+involves%3Ablink1073+updated%3A2023-11-10..2024-03-12&type=Issues) | [@pre-commit-ci](https://github.com/search?q=repo%3Ajupyter%2Fterminado+involves%3Apre-commit-ci+updated%3A2023-11-10..2024-03-12&type=Issues)
-
-<!-- <END NEW CHANGELOG ENTRY> -->
 
 ## 0.18.0
 
