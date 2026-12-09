@@ -65,6 +65,13 @@ repos:
       - id: rst-directive-colons
       - id: rst-inline-touching-normal
 
+  - repo: https://github.com/PyCQA/doc8
+    rev: "v2.0.0"
+    hooks:
+      - id: doc8
+        args: ["--max-line-length=200"]
+        exclude: "^doc/index.rst$"
+
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.17.3
     hooks:
