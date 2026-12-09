@@ -8,8 +8,18 @@ dynamic = ["version"]
 readme = "README.md"
 license = { file = "LICENSE" }
 description = "Tornado websocket backend for the Xterm.js Javascript terminal emulator library."
-classifiers = [ "Environment :: Web Environment", "License :: OSI Approved :: BSD License", "Programming Language :: Python :: 3", "Topic :: Terminals :: Terminal Emulators/X Terminals",]
-requires-python = ">=3.8"
+classifiers = [
+  "Environment :: Web Environment",
+  "License :: OSI Approved :: BSD License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Topic :: Terminals :: Terminal Emulators/X Terminals",
+]
+requires-python = ">=3.11"
 dependencies = [ "ptyprocess;os_name!='nt'", "pywinpty>=1.1.0;os_name=='nt'", "tornado>=6.1.0",]
 
 [[project.authors]]
@@ -20,9 +30,9 @@ email = "jupyter@googlegroups.com"
 Homepage = "https://github.com/jupyter/terminado"
 
 [project.optional-dependencies]
-test = [ "pytest>=7.0,<8.2", "pre-commit", "pytest-timeout",]
+test = [ "pytest>=7.4", "pre-commit", "pytest-timeout",]
 docs = [ "sphinx", "pydata-sphinx-theme", "myst_parser"]
-typing = ["mypy~=1.6", "traitlets>=5.11.1"]
+typing = ["mypy~=2.4", "traitlets>=5.11.1"]
 
 [tool.hatch.version]
 path = "terminado/_version.py"
@@ -50,8 +60,9 @@ detached = true
 dependencies = ["pre-commit"]
 [tool.hatch.envs.lint.scripts]
 build = [
-  "pre-commit run --all-files ruff",
-  "pre-commit run --all-files ruff-format"
+  "pre-commit run --all-files ruff-check",
+  "pre-commit run --all-files ruff-format",
+  "pre-commit run --all-files doc8"
 ]
 
 [tool.hatch.envs.typing]
@@ -64,6 +75,7 @@ test = "pre-commit run --all-files --hook-stage manual mypy"
 minversion = "6.0"
 xfail_strict = true
 log_cli_level = "info"
+log_level = "INFO"
 addopts = [
   "-ra", "--durations=10", "--color=yes", "--doctest-modules",
    "--showlocals", "--strict-markers", "--strict-config"
@@ -96,10 +108,12 @@ exclude_lines = [
 [tool.coverage.run]
 relative_files = true
 source = ["terminado"]
+# The helper runs with `python -I -S`, where coverage cannot measure it.
+omit = ["*/terminado/_spawn_helper.py"]
 
 [tool.mypy]
 files = "terminado"
-python_version = "3.8"
+python_version = "3.11"
 strict = true
 enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
 warn_unreachable = true
@@ -129,10 +143,14 @@ extend-select = [
   "EXE",         # flake8-executable
   "PYI",         # flake8-pyi
   "S",           # flake8-bandit
+  "D1",          # pydocstyle missing docstrings
 ]
 ignore = [
   "PLR",    # Design related pylint codes
+  "D104",   # Missing docstring in public package
+  "D106",   # Missing docstring in public nested class
   "S101",   # Use of `assert` detected
+  "UP031",  # Use format specifiers instead of percent format
 ]
 unfixable = [
   # Don't touch print statements
@@ -150,17 +168,18 @@ unfixable = [
 # B007 Loop control variable `i` not used within the loop body.
 # N802 Function name `assertIn` should be lowercase
 # PT009 Use a regular `assert` instead of unittest-style
-"tests/*" = ["B011", "F841", "C408", "E402", "T201", "B007", "N802",  "PT009"]
+"tests/*" = ["B011", "F841", "C408", "E402", "T201", "B007", "N802",  "PT009", "D1"]
+"demos/*" = ["D1"]
+"doc/*" = ["D1"]
+# The helper does not import pathlib or contextlib, because every import adds to the time
+# that a terminal takes to open. The helper starts the command with os.execve().
+# PTH208 Use `pathlib.Path.iterdir()` instead
+# SIM105 Use `contextlib.suppress(OSError)` instead of `try`-`except`-`pass`
+# S606 Starting a process without a shell
+"terminado/_spawn_helper.py" = ["PTH208", "SIM105", "S606"]
 
-[tool.interrogate]
-ignore-init-module=true
-ignore-private=true
-ignore-semiprivate=true
-ignore-property-decorators=true
-ignore-nested-functions=true
-ignore-nested-classes=true
-fail-under=100
-exclude = ["demos", "doc", "tests"]
+[tool.ruff.lint.pydocstyle]
+ignore-decorators = ["property"]
 
 [tool.repo-review]
-ignore = [ "GH102"]
+ignore = [ "GH102", "PY004", "PP006", "SEC001"]

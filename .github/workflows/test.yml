@@ -11,6 +11,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ${{ matrix.os }}
@@ -18,44 +21,50 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        python-version: ["3.8", "3.12"]
+        python-version: ["3.11", "3.15"]
         include:
-          - os: windows-latest
-            python-version: "3.10"
-          - os: ubuntu-latest
-            python-version: "pypy-3.9"
-          - os: ubuntu-latest
-            python-version: "3.11"
           - os: macos-latest
-            python-version: "3.9"
+            python-version: "3.12"
+          - os: windows-latest
+            python-version: "3.13"
+          - os: ubuntu-latest
+            python-version: "3.14"
+          - os: ubuntu-latest
+            python-version: "pypy-3.11"
     steps:
-      - uses: actions/checkout@v4
-      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@671111fac0b243881046be79ceaec7f7072f7089 # v1.3.0
       - name: Run the tests
         run: |
           hatch run cov:test || hatch run test:test --lf
-      - uses: jupyterlab/maintainer-tools/.github/actions/upload-coverage@v1
+      - uses: jupyterlab/maintainer-tools/.github/actions/upload-coverage@671111fac0b243881046be79ceaec7f7072f7089 # v1.3.0
 
   coverage:
     runs-on: ubuntu-latest
     needs:
       - test
     steps:
-      - uses: actions/checkout@v4
-      - uses: jupyterlab/maintainer-tools/.github/actions/report-coverage@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jupyterlab/maintainer-tools/.github/actions/report-coverage@671111fac0b243881046be79ceaec7f7072f7089 # v1.3.0
         with:
           fail_under: 75
 
   check_release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@671111fac0b243881046be79ceaec7f7072f7089 # v1.3.0
       - name: Install Dependencies
         run: |
           pip install -e .
       - name: Check Release
-        uses: jupyter-server/jupyter_releaser/.github/actions/check-release@v2
+        uses: jupyter-server/jupyter_releaser/.github/actions/check-release@775577b212f5ee64df550745ae3d80a2d2691379 # v1.12.2
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -64,8 +73,10 @@ jobs:
     timeout-minutes: 20
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@671111fac0b243881046be79ceaec7f7072f7089 # v1.3.0
         with:
           dependency_type: minimum
       - name: Run the unit tests
@@ -77,8 +88,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@671111fac0b243881046be79ceaec7f7072f7089 # v1.3.0
         with:
           dependency_type: pre
       - name: Run the tests
@@ -90,9 +103,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@v1
-      - uses: jupyterlab/maintainer-tools/.github/actions/make-sdist@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@671111fac0b243881046be79ceaec7f7072f7089 # v1.3.0
+      - uses: jupyterlab/maintainer-tools/.github/actions/make-sdist@671111fac0b243881046be79ceaec7f7072f7089 # v1.3.0
 
   test_sdist:
     runs-on: ubuntu-latest
@@ -100,23 +115,27 @@ jobs:
     name: Install from SDist and Test
     timeout-minutes: 20
     steps:
-      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@v1
-      - uses: jupyterlab/maintainer-tools/.github/actions/test-sdist@v1
+      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@671111fac0b243881046be79ceaec7f7072f7089 # v1.3.0
+      - uses: jupyterlab/maintainer-tools/.github/actions/test-sdist@671111fac0b243881046be79ceaec7f7072f7089 # v1.3.0
 
   check_links:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@v1
-      - uses: jupyterlab/maintainer-tools/.github/actions/check-links@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@671111fac0b243881046be79ceaec7f7072f7089 # v1.3.0
+      - uses: jupyterlab/maintainer-tools/.github/actions/check-links@671111fac0b243881046be79ceaec7f7072f7089 # v1.3.0
 
   jupyter_server_terminals:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@v1
-      - uses: jupyterlab/maintainer-tools/.github/actions/downstream-test@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@671111fac0b243881046be79ceaec7f7072f7089 # v1.3.0
+      - uses: jupyterlab/maintainer-tools/.github/actions/downstream-test@671111fac0b243881046be79ceaec7f7072f7089 # v1.3.0
         with:
           package_name: jupyter_server_terminals
 
@@ -124,20 +143,22 @@ jobs:
     name: Test Lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@671111fac0b243881046be79ceaec7f7072f7089 # v1.3.0
       - name: Run Linters
         run: |
           hatch run typing:test
           hatch run lint:build
-          pipx run interrogate -v .
-          pipx run doc8 --max-line-length=200 --ignore-path=doc/index.rst
 
   docs:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@671111fac0b243881046be79ceaec7f7072f7089 # v1.3.0
       - run: hatch run docs:build
 
   tests_check: # This job does nothing and is only used for the branch protection
@@ -155,6 +176,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Decide whether the needed jobs succeeded or failed
-        uses: re-actors/alls-green@release/v1
+        uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
         with:
           jobs: ${{ toJSON(needs) }}

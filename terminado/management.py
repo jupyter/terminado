@@ -1,5 +1,5 @@
-"""Terminal management for exposing terminals to a web interface using Tornado.
-"""
+"""Terminal management for exposing terminals to a web interface using Tornado."""
+
 # Copyright (c) Jupyter Development Team
 # Copyright (c) 2014, Ramalingam Saravanan <sarava@sarava.net>
 # Distributed under the terms of the Simplified BSD License.
@@ -14,8 +14,9 @@ import select
 import signal
 import warnings
 from collections import deque
+from collections.abc import Coroutine
 from concurrent import futures
-from typing import TYPE_CHECKING, Any, Coroutine
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from terminado.websocket import TermSocket
@@ -24,8 +25,12 @@ try:
     from ptyprocess import PtyProcessUnicode  # type:ignore[import-untyped]
 
     def preexec_fn() -> None:
-        """A prexec function to set up a signal handler."""
+        """Reset SIGPIPE and SIGXFSZ to their default action, as _spawn_helper.py does.
+
+        Python ignores both signals, and `exec` keeps ignored signals ignored.
+        """
         signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+        signal.signal(signal.SIGXFSZ, signal.SIG_DFL)
 
 except ImportError:
     try:
@@ -35,6 +40,8 @@ except ImportError:
     preexec_fn = None  # type:ignore[assignment]
 
 from tornado.ioloop import IOLoop
+
+from terminado import _spawn
 
 ENV_PREFIX = "PYXTERM_"  # Environment variable prefix
 
@@ -51,11 +58,15 @@ class PtyWithClients:
         """Initialize the pty."""
         self.clients: list[Any] = []
         # Use read_buffer to store historical messages for reconnection
-        self.read_buffer: deque[str] = deque([], maxlen=1000)
-        kwargs = {"argv": argv, "env": env or [], "cwd": cwd}
-        if preexec_fn is not None:
-            kwargs["preexec_fn"] = preexec_fn
-        self.ptyproc = PtyProcessUnicode.spawn(**kwargs)
+        self.read_buffer: deque[str] = deque(maxlen=1000)
+        if _spawn.available():
+            # Do not fork: a fork can run server code in the child (see the _spawn module).
+            self.ptyproc = _spawn.spawn(PtyProcessUnicode, argv, env=env, cwd=cwd)
+        else:
+            kwargs = {"argv": argv, "env": env, "cwd": cwd}
+            if preexec_fn is not None:
+                kwargs["preexec_fn"] = preexec_fn
+            self.ptyproc = PtyProcessUnicode.spawn(**kwargs)
         # The output might not be strictly UTF-8 encoded, so
         # we replace the inner decoder of PtyProcessUnicode
         # to allow non-strict decode.
@@ -142,7 +153,7 @@ def _update_removing(target: Any, changes: Any) -> None:
             target[k] = v
 
 
-def _poll(fd: int, timeout: float = 0.1) -> list[tuple[int, int]]:
+def _poll(fd: int, timeout: float = 0.1) -> list[tuple[int, int]] | list[int]:
     """Poll using poll() on posix systems and select() elsewhere (e.g., Windows)"""
     if os.name == "posix":
         poller = select.poll()
@@ -287,7 +298,7 @@ class TermManagerBase:
         """Shutdown the manager."""
         await self.kill_all()
         if not self._blocking_io_executor_is_external:
-            self.blocking_io_executor.shutdown(wait=False, cancel_futures=True)  # type:ignore[call-arg]
+            self.blocking_io_executor.shutdown(wait=False, cancel_futures=True)
 
     async def kill_all(self) -> None:
         """Kill all terminals."""
@@ -401,6 +412,7 @@ class NamedTermManager(TermManagerBase):
     def new_named_terminal(self, **kwargs: Any) -> tuple[str, PtyWithClients]:
         """Create a new named terminal with an automatic name."""
         name = kwargs["name"] if "name" in kwargs else self._next_available_name()
+        assert name is not None
         term = self.new_terminal(**kwargs)
         self.log.info("New terminal with automatic name: %s", name)
         term.term_name = name
