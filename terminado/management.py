@@ -413,6 +413,10 @@ class NamedTermManager(TermManagerBase):
         """Create a new named terminal with an automatic name."""
         name = kwargs["name"] if "name" in kwargs else self._next_available_name()
         assert name is not None
+        if name in self.terminals:
+            return name, self.terminals[name]
+        if self.max_terminals and len(self.terminals) >= self.max_terminals:
+            raise MaxTerminalsReached(self.max_terminals)
         term = self.new_terminal(**kwargs)
         self.log.info("New terminal with automatic name: %s", name)
         term.term_name = name
@@ -436,7 +440,8 @@ class NamedTermManager(TermManagerBase):
         name = ptywclients.term_name
         self.log.info("Terminal %s closed", name)
         assert name is not None
-        self.terminals.pop(name, None)
+        if self.terminals.get(name) is ptywclients:
+            self.terminals.pop(name, None)
 
     async def kill_all(self) -> None:
         """Kill all terminals."""
