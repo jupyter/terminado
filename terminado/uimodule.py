@@ -22,7 +22,7 @@ class Terminal(tornado.web.UIModule):
         return (
             '<div class="terminado-container" '
             f'data-ws-url="{ws_url}" '
-            f'data-rows="{rows}" data-cols="{cols}"/>'
+            f'data-rows="{rows}" data-cols="{cols}"></div>'
         )
 
     def javascript_files(self) -> list[str]:
