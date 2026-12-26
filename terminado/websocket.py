@@ -5,6 +5,7 @@
 # Distributed under the terms of the Simplified BSD License.
 from __future__ import annotations
 
+import contextlib
 import json
 import logging
 import os
@@ -83,7 +84,10 @@ class TermSocket(tornado.websocket.WebSocketHandler):
     def send_json_message(self, content: Any) -> None:
         """Send a json message on the socket."""
         json_msg = json.dumps(content)
-        self.write_message(json_msg)
+        # A connection can be closing before on_close() removes it from the terminal.
+        # Skip it, so that the other clients of the terminal still get the message.
+        with contextlib.suppress(tornado.websocket.WebSocketClosedError):
+            self.write_message(json_msg)
 
         if self._enable_output_logging and content[0] == "stdout" and isinstance(content[1], str):
             self.log_terminal_output(f"STDOUT: {content[1]}")

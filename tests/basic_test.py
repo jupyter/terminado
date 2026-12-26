@@ -259,6 +259,21 @@ class NamedTermTests(TermTestCase):
         [tm.close() for tm in tms]
 
     @tornado.testing.gen_test
+    async def test_output_while_another_client_closes(self):
+        closing = await self.get_term_client("/named/1")
+        other = await self.get_term_client("/named/1")
+        await other.read_all_msg()
+
+        # The server starts to close the first client, which does not answer yet
+        # because it does not read its messages.
+        self.named_tm.terminals["1"].clients[0].close()
+        await other.write_stdin("echo hello\r")
+        (stdout, _) = await other.read_stdout()
+        self.assertIn("hello", stdout)
+        closing.close()
+        other.close()
+
+    @tornado.testing.gen_test
     @pytest.mark.skipif("linux" not in platform, reason="It only works on Linux")
     async def test_max_terminals(self):
         urls = ["/named/%d" % i for i in range(MAX_TERMS + 1)]
