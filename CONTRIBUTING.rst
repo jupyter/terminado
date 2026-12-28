@@ -19,14 +19,14 @@ Setting Up a Development Environment
 Installing Terminado
 --------------------
 
-Run the the following steps to set up a local development environment::
+Run the following steps to set up a local development environment::
 
     pip install --upgrade setuptools pip
     git clone https://github.com/jupyter/terminado
     cd terminado
     pip install -e ".[test]"
 
-If you are using a system-wide Python installation and you only want to installed for you,
+If you are using a system-wide Python installation and you only want to install it for yourself,
 you can add ``--user`` to the install commands.
 
 
